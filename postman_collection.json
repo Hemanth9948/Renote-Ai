@@ -1,0 +1,182 @@
+{
+	"info": {
+		"name": "ReNote RAG API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "API collection for the ReNote RAG backend service"
+	},
+	"variable": [
+		{"key": "base_url", "value": "http://127.0.0.1:8000"},
+		{"key": "token", "value": ""},
+		{"key": "user_id", "value": ""}
+	],
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"url": "{{base_url}}/",
+				"header": []
+			}
+		},
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register",
+					"request": {
+						"method": "POST",
+						"url": "{{base_url}}/api/auth/register",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"securepassword123\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('token', jsonData.access_token);",
+									"pm.collectionVariables.set('user_id', jsonData.user_id.toString());"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"url": "{{base_url}}/api/auth/login",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"securepassword123\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Get Current User",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/auth/me",
+						"header": [
+							{"key": "access-token", "value": "{{token}}"},
+							{"key": "user-id", "value": "{{user_id}}"}
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Documents",
+			"item": [
+				{
+					"name": "Upload Document",
+					"request": {
+						"method": "POST",
+						"url": "{{base_url}}/api/documents/upload",
+						"header": [
+							{"key": "access-token", "value": "{{token}}"},
+							{"key": "user-id", "value": "{{user_id}}"}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{"key": "file", "type": "file", "src": ""}
+							]
+						}
+					}
+				},
+				{
+					"name": "List Documents",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/documents/",
+						"header": [
+							{"key": "access-token", "value": "{{token}}"},
+							{"key": "user-id", "value": "{{user_id}}"}
+						]
+					}
+				},
+				{
+					"name": "Get Document",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/documents/1",
+						"header": [
+							{"key": "access-token", "value": "{{token}}"},
+							{"key": "user-id", "value": "{{user_id}}"}
+						]
+					}
+				},
+				{
+					"name": "Delete Document",
+					"request": {
+						"method": "DELETE",
+						"url": "{{base_url}}/api/documents/1",
+						"header": [
+							{"key": "access-token", "value": "{{token}}"},
+							{"key": "user-id", "value": "{{user_id}}"}
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Chat",
+			"item": [
+				{
+					"name": "Ask Question (All Documents)",
+					"request": {
+						"method": "POST",
+						"url": "{{base_url}}/api/chat/",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "access-token", "value": "{{token}}"},
+							{"key": "user-id", "value": "{{user_id}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"question\": \"What is this document about?\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Ask Question (Specific Document)",
+					"request": {
+						"method": "POST",
+						"url": "{{base_url}}/api/chat/",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "access-token", "value": "{{token}}"},
+							{"key": "user-id", "value": "{{user_id}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"question\": \"Summarize the key points.\",\n  \"document_id\": 1\n}"
+						}
+					}
+				},
+				{
+					"name": "Chat History",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/chat/history",
+						"header": [
+							{"key": "access-token", "value": "{{token}}"},
+							{"key": "user-id", "value": "{{user_id}}"}
+						]
+					}
+				}
+			]
+		}
+	]
+}
